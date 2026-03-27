@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "organization": "tylergibbs",
+  "date": "March 2026",
+  "abstract": "Autonomous fuzz-and-fix loop for Claude Code. Generates edge-case inputs for your functions, runs them, catches crashes or unexpected outputs, then attempts fixes. Loops until it can't find new failures. Good for hardening APIs, parsers, validators, and any function that handles untrusted input.",
+  "references": []
+}
