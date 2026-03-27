@@ -4,47 +4,27 @@
 
 | Field | Description |
 |-------|-------------|
-| `tag` | Run name for branch `fuzzfix/<tag>` |
-| `target_files` | Files containing functions to fuzz (glob patterns OK) |
-| `test_command` | Must pass after every fix. This is the safety gate. |
-| `test_dir` | Where to write generated regression tests |
+| `tag` | Branch name: `fuzzfix/<tag>` |
+| `target_files` | Files containing functions to fuzz (globs OK) |
+| `test_command` | Must pass after every fix |
+| `test_dir` | Where to write regression tests |
 
 ## Optional Fields
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| `target_functions` | all exported | Specific function names to fuzz (if omitted, fuzz all exports) |
-| `exclude_functions` | `[]` | Function names to skip |
-| `timeout_seconds` | `30` | Max seconds per fuzz test run |
-| `max_inputs_per_batch` | `15` | How many edge-case inputs to generate per iteration |
+| `target_functions` | all exported | Specific functions to fuzz |
+| `exclude_functions` | `[]` | Functions to skip |
+| `timeout_seconds` | `30` | Max seconds per fuzz run |
+| `max_inputs_per_batch` | `15` | Edge-case inputs per iteration |
 | `consecutive_clean_to_advance` | `3` | Clean runs before moving to next function |
-| `failure_types` | all | Which failure types to look for: `crash`, `type_error`, `logic_error`, `hang` |
-| `fix_style` | `"defensive"` | `"defensive"` (validate + reject) or `"permissive"` (coerce + handle) |
+| `fix_style` | `"defensive"` | `"defensive"` (reject with errors) or `"permissive"` (coerce gracefully) |
 
 ## Fix Styles
 
-**defensive** (default): Invalid inputs are rejected with clear error messages.
-Functions throw/return errors for bad input. Best for libraries and public APIs.
+**defensive** (default): Reject bad input with clear errors. Best for libraries/public APIs.
 
-```js
-// defensive fix
-function parseDate(input) {
-  if (typeof input !== 'string') throw new TypeError(`Expected string, got ${typeof input}`);
-  if (!input) throw new RangeError('Date string cannot be empty');
-  // ...
-}
-```
-
-**permissive**: Invalid inputs are coerced or handled gracefully. Functions try
-to do something reasonable. Best for UI code and internal utilities.
-
-```js
-// permissive fix
-function parseDate(input) {
-  if (!input || typeof input !== 'string') return null;
-  // ...
-}
-```
+**permissive**: Coerce or return null/defaults. Best for UI code/internal utils.
 
 ## Example
 
@@ -60,14 +40,3 @@ function parseDate(input) {
   "fix_style": "defensive"
 }
 ```
-
-## Writing Good Configs
-
-- **Scope target_files to input-handling code** — parsers, validators, API handlers,
-  serializers. Internal pure functions with typed inputs are lower priority.
-- **Set target_functions for focused runs** — if you know which functions handle
-  untrusted input, list them explicitly.
-- **Choose fix_style based on audience** — `defensive` for libraries/APIs (fail fast),
-  `permissive` for UI/internal code (fail gracefully).
-- **Keep timeout short** — fuzzing runs should be fast. 30s is enough for most functions.
-  Increase only for functions that do I/O or heavy computation.
