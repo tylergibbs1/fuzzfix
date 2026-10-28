@@ -42,7 +42,7 @@ If you already have a `fuzz.json`, it skips the setup and goes straight to fuzzi
 
 ## Configuration
 
-The agent writes this for you, but here's the format:
+The agent writes this for you, but here's the format (full field reference in [CONFIG.md](skills/fuzz-fix/CONFIG.md)):
 
 ```json
 {
@@ -57,21 +57,21 @@ The agent writes this for you, but here's the format:
 }
 ```
 
-See `skills/fuzz-fix/examples/` for more:
-- `api-handlers.json` — Harden API request/response handling
-- `parser.json` — Fuzz a Python parser
-- `validators.json` — Harden input validators (permissive style)
+More examples in [`skills/fuzz-fix/examples/`](skills/fuzz-fix/examples/):
+- [`api-handlers.json`](skills/fuzz-fix/examples/api-handlers.json) — Harden API request/response handling
+- [`parser.json`](skills/fuzz-fix/examples/parser.json) — Fuzz a Python parser
+- [`validators.json`](skills/fuzz-fix/examples/validators.json) — Harden input validators (permissive style)
 
-## Fix Styles
+## Fix styles
 
 | Style | Behavior | Best For |
 |-------|----------|----------|
 | `defensive` | Reject bad input with clear errors | Libraries, public APIs |
 | `permissive` | Coerce or handle gracefully, return null/defaults | UI code, internal utils |
 
-## Input Generation
+## Input generation
 
-The agent generates inputs across these categories:
+The agent generates inputs across these categories (details in [STRATEGIES.md](skills/fuzz-fix/STRATEGIES.md)):
 - **Strings**: empty, whitespace, unicode, null bytes, injection probes, very long
 - **Numbers**: zero, -0, NaN, Infinity, MAX_SAFE_INTEGER, floats
 - **Arrays**: empty, huge, nested, mixed types, sparse
@@ -82,11 +82,11 @@ The agent generates inputs across these categories:
 
 ## Output
 
-- **Git history** on `fuzzfix/<tag>` — each fix is a commit with the edge case documented
+- **Git history** on the `fuzzfix/<tag>` branch — each fix is a commit with the edge case documented
 - **Regression tests** — permanent test cases for every edge case found
-- **results.tsv** — full fuzzing log (function, input, failure type, fix, status)
-- **run.log** — most recent test output
+- **results.tsv** — full fuzzing log, gitignored (function, input, failure type, fix, status)
+- **run.log** — most recent test output, gitignored
 
-## The Contract
+## The contract
 
 Every fix must pass the full test suite. Every edge case gets a regression test. No silent error suppression. No behavior changes for valid inputs.
